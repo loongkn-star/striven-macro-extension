@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Striven WO Date Fixer",
+  "version": "1.0.0",
+  "description": "Automates checking and fixing work order dates between cleanings in Striven",
+  "permissions": [
+    "scripting",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://login.striven.com/*",
+    "https://app.striven.com/*",
+    "https://*.striven.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Striven WO Date Fixer"
+  }
+}

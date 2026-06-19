@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Striven WO Date Fixer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Striven WO Fixer</h1>
+    <div class="status-box">
+      <p id="status">Ready to run</p>
+    </div>
+    <button id="startButton" class="btn btn-primary">Start Date Check & Fix</button>
+    <button id="stopButton" class="btn btn-secondary" disabled>Stop</button>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+      <p id="progressText">Progress: 0/0</p>
+    </div>
+    <div class="log-container">
+      <h3>Log:</h3>
+      <div id="logBox" class="log-box"></div>
+    </div>
+    <button id="clearLog" class="btn btn-small">Clear Log</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
