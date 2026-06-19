@@ -9,9 +9,14 @@
     "tabs"
   ],
   "host_permissions": [
-    "https://login.striven.com/*",
-    "https://app.striven.com/*",
     "https://*.striven.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://*.striven.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
   ],
   "background": {
     "service_worker": "background.js"
