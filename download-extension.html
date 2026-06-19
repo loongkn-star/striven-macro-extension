@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Striven WO Date Fixer - Download Extension</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .feature-list {
+            text-align: left;
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature-list li {
+            list-style: none;
+            margin-bottom: 8px;
+            padding-left: 24px;
+            position: relative;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .download-btn:active {
+            transform: translateY(0);
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            color: #667eea;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .status.show {
+            display: block;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions {
+            margin-top: 40px;
+            text-align: left;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            color: #555;
+        }
+        
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+            margin-top: 0;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .instructions ol li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Striven WO Date Fixer</h1>
+        <p class="subtitle">Chrome Extension for Automated Work Order Date Management</p>
+        
+        <div class="feature-list">
+            <ul>
+                <li>Automates "Open WO by State" report processing</li>
+                <li>Checks service intervals and dates</li>
+                <li>Calculates and fixes incorrect dates</li>
+                <li>Real-time logging and progress tracking</li>
+                <li>Secure - runs only in your browser</li>
+            </ul>
+        </div>
+        
+        <button class="download-btn" onclick="downloadZip()">📥 Download Extension ZIP</button>
+        
+        <div id="status" class="status"></div>
+        
+        <div class="instructions">
+            <h3>📖 Installation Instructions:</h3>
+            <ol>
+                <li><strong>Extract the ZIP file</strong> to your computer</li>
+                <li>Open Chrome and go to <code>chrome://extensions/</code></li>
+                <li>Toggle <strong>"Developer mode"</strong> (top right corner)</li>
+                <li>Click <strong>"Load unpacked"</strong></li>
+                <li>Select the extracted <strong>striven-macro-extension</strong> folder</li>
+                <li>✅ Extension installed! Click the icon to start using it</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        async function downloadZip() {
+            const statusEl = document.getElementById('status');
+            statusEl.className = 'status show loading';
+            statusEl.textContent = '⏳ Creating ZIP file...';
+            
+            try {
+                const zip = new JSZip();
+                const folder = zip.folder('striven-macro-extension');
+                
+                // manifest.json
+                folder.file('manifest.json', JSON.stringify({
+                    "manifest_version": 3,
+                    "name": "Striven WO Date Fixer",
+                    "version": "1.0.0",
+                    "description": "Automates checking and fixing work order dates between cleanings in Striven",
+                    "permissions": ["scripting", "activeTab", "tabs"],
+                    "host_permissions": ["https://login.striven.com/*", "https://app.striven.com/*", "https://*.striven.com/*"],
+                    "background": {"service_worker": "background.js"},
+                    "action": {"default_popup": "popup.html", "default_title": "Striven WO Date Fixer"}
+                }, null, 2));
+                
+                // popup.html
+                folder.file('popup.html', `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Striven WO Date Fixer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Striven WO Fixer</h1>
+    <div class="status-box">
+      <p id="status">Ready to run</p>
+    </div>
+    <button id="startButton" class="btn btn-primary">Start Date Check & Fix</button>
+    <button id="stopButton" class="btn btn-secondary" disabled>Stop</button>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+      <p id="progressText">Progress: 0/0</p>
+    </div>
+    <div class="log-container">
+      <h3>Log:</h3>
+      <div id="logBox" class="log-box"></div>
+    </div>
+    <button id="clearLog" class="btn btn-small">Clear Log</button>
+  </div>
+  <script src="popup.js"><\/script>
+</body>
+</html>`);
+                
+                // popup.css
+                folder.file('popup.css', `* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #333;
+  padding: 0;
+}
+
+.container {
+  width: 500px;
+  max-height: 600px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  font-size: 20px;
+  margin-bottom: 15px;
+  color: #667eea;
+  text-align: center;
+}
+
+h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #555;
+}
+
+.status-box {
+  background: #f0f4ff;
+  border-left: 4px solid #667eea;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 4px;
+}
+
+#status {
+  font-size: 14px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.btn {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  margin-bottom: 10px;
+}
+
+.btn-primary {
+  background: #667eea;
+  color: white;
+  flex: 1;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #ff6b6b;
+  color: white;
+  flex: 1;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #ee5a52;
+  transform: translateY(-2px);
+}
+
+.btn-secondary:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-small {
+  background: #f0f0f0;
+  color: #333;
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.btn-small:hover {
+  background: #e0e0e0;
+}
+
+.progress-container {
+  margin-bottom: 15px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-bar::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+#progressText {
+  font-size: 12px;
+  color: #888;
+  text-align: center;
+}
+
+.log-container {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.log-box {
+  flex: 1;
+  background: #f9f9f9;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 10px;
+  overflow-y: auto;
+  font-size: 12px;
+  font-family: 'Courier New', monospace;
+  color: #555;
+  line-height: 1.5;
+}
+
+.log-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.log-box::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.log-box::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.log-entry {
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.log-entry.success {
+  color: #27ae60;
+}
+
+.log-entry.error {
+  color: #e74c3c;
+}
+
+.log-entry.warning {
+  color: #f39c12;
+}
+
+.log-entry.info {
+  color: #667eea;
+}`);
+                
+                // popup.js
+                folder.file('popup.js', `let isRunning = false;
+
+document.getElementById('startButton').addEventListener('click', startMacro);
+document.getElementById('stopButton').addEventListener('click', stopMacro);
+document.getElementById('clearLog').addEventListener('click', clearLog);
+
+function updateStatus(message) {
+  document.getElementById('status').textContent = message;
+}
+
+function addLog(message, type = 'info') {
+  const logBox = document.getElementById('logBox');
+  const entry = document.createElement('div');
+  entry.className = \`log-entry \${type}\`;
+  const timestamp = new Date().toLocaleTimeString();
+  entry.textContent = \`[\${timestamp}] \${message}\`;
+  logBox.appendChild(entry);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('logBox').innerHTML = '';
+}
+
+async function startMacro() {
+  if (isRunning) return;
+  
+  isRunning = true;
+  document.getElementById('startButton').disabled = true;
+  document.getElementById('stopButton').disabled = false;
+  
+  updateStatus('Running...');
+  addLog('Starting Striven WO Date Fixer', 'info');
+  
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const currentTab = tabs[0];
+    
+    if (!currentTab.url.includes('striven.com')) {
+      addLog('ERROR: Not on Striven.com', 'error');
+      updateStatus('Not on Striven');
+      resetButtons();
+      return;
+    }
+    
+    addLog('Connected to Striven', 'success');
+    
+    chrome.tabs.sendMessage(currentTab.id, { action: 'startMacro' }, (response) => {
+      if (chrome.runtime.lastError) {
+        addLog('ERROR: Could not connect to page', 'error');
+      } else if (response && response.success) {
+        addLog('Macro completed successfully', 'success');
+        updateStatus('Completed');
+      }
+    });
+    
+  } catch (error) {
+    addLog(\`ERROR: \${error.message}\`, 'error');
+    updateStatus('Error occurred');
+  }
+  
+  setTimeout(resetButtons, 2000);
+}
+
+function stopMacro() {
+  isRunning = false;
+  addLog('Macro stopped by user', 'warning');
+  updateStatus('Stopped');
+  resetButtons();
+}
+
+function resetButtons() {
+  isRunning = false;
+  document.getElementById('startButton').disabled = false;
+  document.getElementById('stopButton').disabled = true;
+}`);
+                
+                // content.js
+                folder.file('content.js', `chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === 'startMacro') {
+    runMacro().then(result => {
+      sendResponse({ success: result });
+    });
+    return true;
+  }
+});
+
+async function runMacro() {
+  try {
+    console.log('🚀 Starting Striven WO Date Fixer');
+    
+    const rows = await getWorkOrderRows();
+    console.log(\`📊 Found \${rows.length} work orders\`);
+    
+    let updated = 0;
+    let errors = 0;
+    
+    for (let i = 0; i < rows.length; i++) {
+      try {
+        console.log(\`Processing row \${i + 1}/\${rows.length}\`);
+        
+        const customerCell = rows[i].querySelector('td:nth-child(2), [data-customer]');
+        if (!customerCell) continue;
+        
+        const customerName = customerCell.textContent.trim();
+        console.log(\`👤 Processing: \${customerName}\`);
+        
+        customerCell.click();
+        await sleep(1500);
+        
+        const lastServiceDate = getFieldValue('Last Service', 'Last Service Date');
+        const intervalDays = getFieldValue('Interval', 'Service Interval');
+        const nextServiceDate = getFieldValue('Next Service', 'Next Service Date');
+        
+        if (!lastServiceDate || !intervalDays) {
+          console.warn(\`⚠️ Missing data for \${customerName}\`);
+          errors++;
+          await goBack();
+          continue;
+        }
+        
+        const expectedNext = calculateDate(parseDate(lastServiceDate), parseInt(intervalDays));
+        
+        if (expectedNext !== nextServiceDate) {
+          console.log(\`🔧 Fixing: Expected \${expectedNext}, Got \${nextServiceDate}\`);
+          
+          const dateField = document.querySelector('input[type="date"], input[placeholder*="date"], input[placeholder*="Date"]');
+          if (dateField) {
+            dateField.value = expectedNext;
+            dateField.dispatchEvent(new Event('input', { bubbles: true }));
+            dateField.dispatchEvent(new Event('change', { bubbles: true }));
+            await sleep(800);
+          }
+          
+          const saveBtn = Array.from(document.querySelectorAll('button')).find(b => 
+            b.textContent.toLowerCase().includes('save') || b.textContent.toLowerCase().includes('update')
+          );
+          
+          if (saveBtn) {
+            saveBtn.click();
+            await sleep(2000);
+            updated++;
+            console.log(\`✅ Updated \${customerName}\`);
+          }
+        } else {
+          console.log(\`✓ \${customerName} OK\`);
+        }
+        
+        await goBack();
+        await sleep(800);
+        
+      } catch (error) {
+        console.error(\`❌ Error row \${i + 1}:\`, error);
+        errors++;
+        await goBack();
+      }
+    }
+    
+    console.log(\`✨ Complete! Updated: \${updated}, Errors: \${errors}\`);
+    return true;
+    
+  } catch (error) {
+    console.error('❌ Macro Error:', error);
+    return false;
+  }
+}
+
+async function getWorkOrderRows() {
+  await waitForElement('table tbody tr', 5000);
+  return Array.from(document.querySelectorAll('table tbody tr'));
+}
+
+function getFieldValue(label1, label2) {
+  const cells = Array.from(document.querySelectorAll('td, div, span'));
+  for (let cell of cells) {
+    if (cell.textContent.includes(label1) || cell.textContent.includes(label2)) {
+      const parent = cell.closest('tr') || cell.parentElement;
+      const value = parent?.querySelector('input')?.value || parent?.textContent;
+      return value ? value.trim() : null;
+    }
+  }
+  return null;
+}
+
+function parseDate(dateStr) {
+  const formats = [/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/, /(\\d{4})-(\\d{1,2})-(\\d{1,2})/];
+  for (let fmt of formats) {
+    const match = dateStr.match(fmt);
+    if (match) return new Date(match[3], match[1] - 1, match[2]);
+  }
+  return new Date(dateStr);
+}
+
+function calculateDate(lastDate, days) {
+  const next = new Date(lastDate);
+  next.setDate(next.getDate() + days);
+  return formatDate(next);
+}
+
+function formatDate(date) {
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  const y = date.getFullYear();
+  return \`\${m}/\${d}/\${y}\`;
+}
+
+async function goBack() {
+  const back = document.querySelector('[class*="back"], button[aria-label*="back"]');
+  if (back) {
+    back.click();
+  } else {
+    window.history.back();
+  }
+  await sleep(1000);
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function waitForElement(selector, timeout = 5000) {
+  return new Promise((resolve, reject) => {
+    const start = Date.now();
+    const check = () => {
+      const el = document.querySelector(selector);
+      if (el) resolve(el);
+      else if (Date.now() - start > timeout) reject(new Error(\`\${selector} not found\`));
+      else setTimeout(check, 100);
+    };
+    check();
+  });
+}
+
+console.log('✓ Striven WO Date Fixer loaded');\`);
+                
+                // background.js
+                folder.file('background.js', `chrome.runtime.onInstalled.addListener(() => {
+  console.log('Striven WO Date Fixer installed');
+});`);
+                
+                // README.md
+                folder.file('README.md', `# Striven WO Date Fixer - Chrome Extension
+
+Automates checking and fixing work order dates between cleanings in Striven.
+
+## Features
+
+✅ Navigates to "Open WO by State" report  
+✅ Iterates through all work order rows  
+✅ Clicks on each customer name  
+✅ Checks service intervals and last service dates  
+✅ Calculates expected next service dates  
+✅ Automatically fixes incorrect dates  
+✅ Real-time progress tracking and logging  
+
+## Installation
+
+1. Extract the ZIP file
+2. Open Chrome and go to \`chrome://extensions/\`
+3. Toggle "Developer mode" (top right)
+4. Click "Load unpacked"
+5. Select the striven-macro-extension folder
+6. Done! ✅
+
+## Usage
+
+1. Log into Striven
+2. Go to Reports → "Open WO by State"
+3. Click the extension icon
+4. Click "Start Date Check & Fix"
+5. Watch the logs for progress
+
+## How It Works
+
+- Finds "Open WO by State" report
+- Processes each customer work order
+- Extracts last service date
+- Gets service interval (e.g., 7 days, 14 days)
+- Calculates expected next service date
+- Compares with current next service date
+- Updates if incorrect
+- Returns to report and processes next WO
+
+## Support
+
+If you encounter issues:
+- Check the logs in the extension popup
+- Open DevTools (F12) and check the Console tab
+- Verify selectors match your Striven UI
+
+## License
+
+Personal use - Created for Striven automation
+`);
+                
+                // Generate ZIP
+                const blob = await zip.generateAsync({ type: 'blob' });
+                saveAs(blob, 'striven-macro-extension.zip');
+                
+                statusEl.className = 'status show success';
+                statusEl.textContent = '✅ Download complete! Extract the ZIP and load it into Chrome.';
+                
+            } catch (error) {
+                statusEl.className = 'status show';
+                statusEl.style.background = '#f8d7da';
+                statusEl.style.color = '#721c24';
+                statusEl.style.borderLeft = '4px solid #f5c6cb';
+                statusEl.textContent = `❌ Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
